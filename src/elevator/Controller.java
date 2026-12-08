@@ -7,10 +7,13 @@ import javafx.scene.control.Label;
 import javafx.util.Duration;
 import com.google.gson.JsonObject;
 import javafx.application.Platform;
+
+import java.io.IOException;
 import java.util.concurrent.*;
 
 public class Controller {
 
+	private final ServerConnection server = new ServerConnection("localhost", 5000);
     @FXML
     private Button openDoorButton;
 
@@ -52,6 +55,8 @@ public class Controller {
 
     @FXML
     private Label motorErrorValue;
+    
+    
 
     private DoorState doorState = DoorState.CLOSED;
     private PauseTransition doorMovement;
@@ -61,48 +66,60 @@ public class Controller {
     }
 
     @FXML
-    private void openDoor() {
-        requestDoorState(DoorState.OPENING);
+    private void openDoor() throws IOException {
+    	pollStatus();
+    	sendCommand("OPEN_DOOR");
     }
 
     @FXML
-    private void closeDoor() {
-        requestDoorState(DoorState.CLOSING);
+    private void closeDoor() throws IOException {
+    	pollStatus();
+    	sendCommand("CLOSE_DOOR");
     }
 
     @FXML
-    private void resetElevator() {
+    private void resetElevator() throws IOException {
         if (doorMovement != null) {
             doorMovement.stop();
             doorMovement = null;
         }
+        pollStatus();
+        sendCommand("RESET");
 
-        doorState = DoorState.CLOSED;
-        updateDisplay();
         activityText.setText("Mock reset complete.");
     }
 
-    private void requestDoorState(final DoorState requestedState) {
-        if (doorState == DoorState.OPENING || doorState == DoorState.CLOSING) {
-            return;
-        }
-
-        if ((requestedState == DoorState.OPENING && doorState == DoorState.OPEN)
-                || (requestedState == DoorState.CLOSING && doorState == DoorState.CLOSED)) {
-            return;
-        }
-
-        doorState = requestedState;
-        updateDisplay();
-
-        doorMovement = new PauseTransition(Duration.seconds(1.2));
-        doorMovement.setOnFinished(event -> {
-            doorState = requestedState == DoorState.OPENING ? DoorState.OPEN : DoorState.CLOSED;
-            doorMovement = null;
-            updateDisplay();
-        });
-        doorMovement.play();
+    private void pollStatus() throws IOException {
+    	//Sends GET_STATUS, extracts doorState string from payload, turns it to DoorState Enum
+    	JsonObject status = server.send("GET_STATUS");
+    	String statusDoorStrn = status.getAsJsonObject("payload").get("doorState").getAsString();
+    	DoorState statusDoor = DoorState.valueOf(statusDoorStrn.toUpperCase());
+    	
+    	if(statusDoor != null) {
+    		doorState = statusDoor;
+    		updateDisplay();
+    	}
     }
+    
+    private void sendCommand(String command) throws IOException {
+//        if (doorState == DoorState.OPENING || doorState == DoorState.CLOSING) {
+//            return;
+//        }
+//
+//        if ((requestedState == DoorState.OPENING && doorState == DoorState.OPEN)
+//                || (requestedState == DoorState.CLOSING && doorState == DoorState.CLOSED)) {
+//            return;
+//        }
+    	JsonObject reply = server.send(command);
+    	if (!"SUCCESS".equals(reply.get("status").getAsString())) {
+    		//Send 
+    	}
+    	if("GET_STATUS".equals(reply.get("operation").getAsString())) {
+    		
+    	}
+        
+        }
+    
 
     private void updateDisplay() {
         boolean doorOpen = doorState == DoorState.OPEN;
