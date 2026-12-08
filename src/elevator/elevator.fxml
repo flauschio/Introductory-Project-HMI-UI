@@ -113,7 +113,7 @@
                                                 <Label fx:id="motorOnIndicator" minWidth="16.0" minHeight="16.0" style="-fx-background-radius: 8;"/>
                                                 <VBox spacing="3.0" HBox.hgrow="ALWAYS">
                                                     <children>
-                                                        <Label text="Motor running" style="-fx-text-fill: #526372; -fx-font-size: 13px;"/>
+                                                        <Label text="Door running" style="-fx-text-fill: #526372; -fx-font-size: 13px;"/>
                                                         <Label fx:id="motorOnValue" text="OFF" style="-fx-text-fill: #87939d; -fx-font-size: 11px; -fx-font-weight: bold;"/>
                                                     </children>
                                                 </VBox>
