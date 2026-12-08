@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="560.0" prefWidth="940.0"
+            style="-fx-background-color: #eef2f5; -fx-font-family: 'Segoe UI';"
+            xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="elevator.Controller">
+    <center>
+        <HBox spacing="20.0">
+            <padding>
+                <Insets top="24.0" right="28.0" bottom="24.0" left="28.0"/>
+            </padding>
+            <children>
+                <VBox spacing="20.0" HBox.hgrow="ALWAYS"
+                      style="-fx-background-color: white; -fx-background-radius: 14; -fx-border-color: #d7dfe6; -fx-border-radius: 14;">
+                    <padding>
+                        <Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/>
+                    </padding>
+                    <children>
+                        <VBox spacing="5.0">
+                            <children>
+                                <Label text="Door control" style="-fx-text-fill: #263746; -fx-font-size: 19px; -fx-font-weight: bold;"/>
+                            </children>
+                        </VBox>
+                        <HBox spacing="14.0">
+                            <children>
+                                <Button fx:id="closeDoorButton" text="CLOSE" onAction="#closeDoor"
+                                        maxWidth="1.7976931348623157E308" prefHeight="68.0"
+                                        style="-fx-background-color: #f2f5f7; -fx-text-fill: #263746; -fx-font-size: 15px; -fx-font-weight: bold; -fx-background-radius: 9; -fx-border-color: #cbd5de; -fx-border-radius: 9; -fx-cursor: hand;"
+                                        HBox.hgrow="ALWAYS"/>
+                                <Button fx:id="openDoorButton" text="OPEN" onAction="#openDoor"
+                                        maxWidth="1.7976931348623157E308" prefHeight="68.0"
+                                        style="-fx-background-color: #147d64; -fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold; -fx-background-radius: 9; -fx-cursor: hand;"
+                                        HBox.hgrow="ALWAYS"/>
+                            </children>
+                        </HBox>
+                        <Button text="RESET" onAction="#resetElevator"
+                                maxWidth="1.7976931348623157E308" prefHeight="48.0"
+                                style="-fx-background-color: white; -fx-text-fill: #a33b3b; -fx-font-size: 13px; -fx-font-weight: bold; -fx-background-radius: 9; -fx-border-color: #d7aaaa; -fx-border-radius: 9; -fx-cursor: hand;"/>
+                        <VBox spacing="12.0"
+                              style="-fx-background-color: #f5f8fa; -fx-background-radius: 10;">
+                            <padding>
+                                <Insets top="18.0" right="18.0" bottom="18.0" left="18.0"/>
+                            </padding>
+                            <children>
+                                <Label text="DOOR STATE" style="-fx-text-fill: #71808e; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                                <Label fx:id="doorStateText" text="CLOSED"
+                                       style="-fx-text-fill: #147d64; -fx-font-size: 28px; -fx-font-weight: bold;"/>
+                                <Label fx:id="activityText" text="Door is closed."
+                                       style="-fx-text-fill: #526372; -fx-font-size: 13px;"/>
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
+
+                <VBox spacing="20.0" prefWidth="330.0"
+                      style="-fx-background-color: white; -fx-background-radius: 14; -fx-border-color: #d7dfe6; -fx-border-radius: 14;">
+                    <padding>
+                        <Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/>
+                    </padding>
+                    <children>
+                        <VBox spacing="5.0">
+                            <children>
+                                <Label text="Motor" style="-fx-text-fill: #263746; -fx-font-size: 19px; -fx-font-weight: bold;"/>
+                                <Label text="Status indicators" style="-fx-text-fill: #71808e; -fx-font-size: 13px;"/>
+                            </children>
+                        </VBox>
+                        <VBox spacing="18.0">
+                            <children>
+                                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                    <children>
+                                        <Label fx:id="doorOpenIndicator" minWidth="16.0" minHeight="16.0" style="-fx-background-radius: 8;"/>
+                                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Door open" style="-fx-text-fill: #526372; -fx-font-size: 13px;"/>
+                                                <Label fx:id="doorOpenValue" text="INACTIVE" style="-fx-text-fill: #87939d; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                    <children>
+                                        <Label fx:id="doorClosedIndicator" minWidth="16.0" minHeight="16.0" style="-fx-background-radius: 8;"/>
+                                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Door closed" style="-fx-text-fill: #526372; -fx-font-size: 13px;"/>
+                                                <Label fx:id="doorClosedValue" text="ACTIVE" style="-fx-text-fill: #147d64; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+                                <VBox spacing="18.0">
+                                    <children>
+                                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                            <children>
+                                                <Label fx:id="motorReadyIndicator" minWidth="16.0" minHeight="16.0" style="-fx-background-radius: 8;"/>
+                                                <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                                    <children>
+                                                        <Label text="Motor ready" style="-fx-text-fill: #526372; -fx-font-size: 13px;"/>
+                                                        <Label fx:id="motorReadyValue" text="READY" style="-fx-text-fill: #147d64; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </HBox>
+                                        <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                            <children>
+                                                <Label fx:id="motorOnIndicator" minWidth="16.0" minHeight="16.0" style="-fx-background-radius: 8;"/>
+                                                <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                                    <children>
+                                                        <Label text="Motor running" style="-fx-text-fill: #526372; -fx-font-size: 13px;"/>
+                                                        <Label fx:id="motorOnValue" text="OFF" style="-fx-text-fill: #87939d; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                                                    </children>
+                                                </VBox>
+                                            </children>
+                                        </HBox>
+                                    </children>
+                                </VBox>
+                                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                    <children>
+                                        <Label fx:id="motorErrorIndicator" minWidth="16.0" minHeight="16.0" style="-fx-background-radius: 8;"/>
+                                        <VBox spacing="3.0" HBox.hgrow="ALWAYS">
+                                            <children>
+                                                <Label text="Motor error" style="-fx-text-fill: #526372; -fx-font-size: 13px;"/>
+                                                <Label fx:id="motorErrorValue" text="NO ERROR" style="-fx-text-fill: #147d64; -fx-font-size: 11px; -fx-font-weight: bold;"/>
+                                            </children>
+                                        </VBox>
+                                    </children>
+                                </HBox>
+                            </children>
+                        </VBox>
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+    </center>
+    <bottom>
+        <HBox alignment="CENTER_LEFT" spacing="12.0"
+              style="-fx-background-color: #e2e8ed; -fx-border-color: #d2dbe2 transparent transparent transparent;">
+            <padding>
+                <Insets top="10.0" right="28.0" bottom="10.0" left="28.0"/>
+            </padding>
+            <children>
+                <Label text="Elevator HMI"
+                       HBox.hgrow="ALWAYS"
+                       style="-fx-text-fill: #71808e; -fx-font-size: 11px;"/>
+                <HBox alignment="CENTER" spacing="6.0"
+                      style="-fx-background-color: #3a2f1e; -fx-background-radius: 16;">
+                    <padding>
+                        <Insets top="5.0" right="10.0" bottom="5.0" left="10.0"/>
+                    </padding>
+                    <children>
+                        <Label text="●" style="-fx-text-fill: #f0b44d; -fx-font-size: 10px;"/>
+                        <Label text="MOCK MODE" style="-fx-text-fill: #f6cc82; -fx-font-size: 10px; -fx-font-weight: bold;"/>
+                    </children>
+                </HBox>
+            </children>
+        </HBox>
+    </bottom>
+</BorderPane>
