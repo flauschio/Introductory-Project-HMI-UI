@@ -56,10 +56,9 @@ public class Controller {
     @FXML
     private Label motorErrorValue;
     
-    
-
     private DoorState doorState = DoorState.CLOSED;
     private PauseTransition doorMovement;
+    
     
     //Status poller: Periodically asks for state of PLC from server in order to keep display up to date
     private final ScheduledExecutorService poller = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -93,7 +92,7 @@ public class Controller {
         }
         sendCommand("RESET");
 
-        activityText.setText("Mock reset complete.");
+        activityText.setText("Reset complete.");
     }
 
     
