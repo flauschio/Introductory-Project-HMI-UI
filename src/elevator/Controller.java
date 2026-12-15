@@ -60,20 +60,28 @@ public class Controller {
 
     private DoorState doorState = DoorState.CLOSED;
     private PauseTransition doorMovement;
+    
+    //Status poller: Periodically asks for state of PLC from server in order to keep display up to date
+    private final ScheduledExecutorService poller = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "status-poller");
+        t.setDaemon(true);
+        return t;
+    });
+    
 
     public void initialize() {
         updateDisplay();
+        poller.scheduleWithFixedDelay(this::pollStatus, 0, 1500, TimeUnit.MILLISECONDS);
     }
+
 
     @FXML
     private void openDoor() throws IOException {
-    	pollStatus();
     	sendCommand("OPEN_DOOR");
     }
 
     @FXML
     private void closeDoor() throws IOException {
-    	pollStatus();
     	sendCommand("CLOSE_DOOR");
     }
 
@@ -83,57 +91,64 @@ public class Controller {
             doorMovement.stop();
             doorMovement = null;
         }
-        pollStatus();
         sendCommand("RESET");
 
         activityText.setText("Mock reset complete.");
     }
 
-    private void pollStatus() throws IOException {
-    	//Sends GET_STATUS, extracts doorState string from payload, turns it to DoorState Enum
-    	JsonObject status = server.send("GET_STATUS");
-    	String statusDoorStrn = status.getAsJsonObject("payload").get("doorState").getAsString();
-    	DoorState statusDoor = DoorState.valueOf(statusDoorStrn.toUpperCase());
-    	
-    	if(statusDoor != null) {
-    		doorState = statusDoor;
-    		updateDisplay();
-    	}
+    
+    
+    private void pollStatus() {
+        try {
+            JsonObject reply = server.send("GET_STATUS");
+
+            if (!"SUCCESS".equals(reply.get("status").getAsString())) {
+                Platform.runLater(() -> activityText.setText("Server error: " + reply));
+                return;
+            }
+
+            String raw = reply.getAsJsonObject("payload").get("doorState").getAsString();
+            DoorState state = DoorState.valueOf(raw.toUpperCase());
+
+            Platform.runLater(() -> {
+                if (state != null) {
+                    doorState = state;
+                    updateDisplay();
+                } else {
+                    activityText.setText("Unknown door state from server: " + raw);
+                }
+            });
+        } catch (Exception e) {
+            Platform.runLater(() -> activityText.setText("No connection to server: " + e.getMessage()));
+        }
     }
     
-    private void sendCommand(String command) throws IOException {
-//        if (doorState == DoorState.OPENING || doorState == DoorState.CLOSING) {
-//            return;
-//        }
-//
-//        if ((requestedState == DoorState.OPENING && doorState == DoorState.OPEN)
-//                || (requestedState == DoorState.CLOSING && doorState == DoorState.CLOSED)) {
-//            return;
-//        }
-    	JsonObject reply = server.send(command);
-    	if (!"SUCCESS".equals(reply.get("status").getAsString())) {
-    		//Send 
-    	}
-    	if("GET_STATUS".equals(reply.get("operation").getAsString())) {
-    		
-    	}
-        
-        }
+    
+    private void sendCommand(String command) {
+        CompletableFuture.runAsync(() -> {
+            try {
+                JsonObject reply = server.send(command);
+                if (!"SUCCESS".equals(reply.get("status").getAsString())) {
+                    Platform.runLater(() -> activityText.setText(command + " failed: " + reply));
+                }
+            } catch (Exception e) {
+                Platform.runLater(() -> activityText.setText("Command failed: " + e.getMessage()));
+            }
+        });
+    }
     
 
     private void updateDisplay() {
         boolean doorOpen = doorState == DoorState.OPEN;
         boolean doorClosed = doorState == DoorState.CLOSED;
-        boolean motorRunning = doorState == DoorState.OPENING || doorState == DoorState.CLOSING;
+        boolean doorMoving = doorState == DoorState.MOVING;
 
-        openDoorButton.setDisable(doorOpen || motorRunning);
-        closeDoorButton.setDisable(doorClosed || motorRunning);
+        openDoorButton.setDisable(doorOpen || doorMoving);
+        closeDoorButton.setDisable(doorClosed || doorMoving);
 
-        if (doorState == DoorState.OPENING) {
-            setDoorState("OPENING", "#b7791f", "Door is opening...");
-        } else if (doorState == DoorState.CLOSING) {
-            setDoorState("CLOSING", "#b7791f", "Door is closing...");
-        } else if (doorOpen) {
+        if (doorState == DoorState.MOVING) {
+            setDoorState("MOVING", "#b7791f", "Door is moving...");
+        }  else if (doorOpen) {
             setDoorState("OPEN", "#147d64", "Door is open.");
         } else {
             setDoorState("CLOSED", "#147d64", "Door is closed.");
@@ -142,7 +157,7 @@ public class Controller {
         setIndicator(doorOpenIndicator, doorOpenValue, doorOpen, "ACTIVE", "INACTIVE", false);
         setIndicator(doorClosedIndicator, doorClosedValue, doorClosed, "ACTIVE", "INACTIVE", false);
         setIndicator(motorReadyIndicator, motorReadyValue, true, "READY", "NOT READY", false);
-        setIndicator(motorOnIndicator, motorOnValue, motorRunning, "ON", "OFF", false);
+        setIndicator(motorOnIndicator, motorOnValue, doorMoving, "ON", "OFF", false);
         setIndicator(motorErrorIndicator, motorErrorValue, false, "ERROR", "NO ERROR", true);
     }
 
@@ -176,6 +191,7 @@ public class Controller {
         OPEN,
         CLOSED,
         OPENING,
-        CLOSING
+        CLOSING,
+        MOVING
     }
 }
